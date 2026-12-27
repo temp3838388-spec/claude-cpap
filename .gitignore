@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# Health data must never be committed
+*.edf
+*.crc
+*.tgt
+*.csv
+*.zip
+*.json
+*.png
+*.log
+DATALOG/
