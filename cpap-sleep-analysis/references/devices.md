@@ -63,7 +63,30 @@ The Polar apps do not export acceleration. The app must write **raw acceleration
 | Phone | App | Notes |
 |---|---|---|
 | iPhone | **ECG EKG Viewer for Polar H10** (Hvin LLC, paid, App Store id 1638800836) | Tested: it recorded whole nights. Export the accelerometer alone (200 samples/s), or ECG and accelerometer together (130 samples/s). **Together is better**: a smaller file, and it adds heart rate. |
-| Android | **Polar Sensor Logger** (Jukka Happonen, free, Google Play `com.j_ware.polarsensorlogger`) | Its file layout is supported, but was tested only with artificial files. Needs H10 firmware 3.0.35 or newer. Select the ACC and ECG streams; it saves two text files (`..._ACC.txt`, `..._ECG.txt`), so give both to `--strap`. The scripts use its phone time, so a wrong clock in the strap does not matter. Switch off the battery optimization of the phone for this app, or Android can stop it in the night. |
+| Android | **Polar Sensor Logger** (Jukka Happonen, free, Google Play `com.j_ware.polarsensorlogger`) | Its file layout is supported, but was tested only with artificial files. Needs H10 firmware 3.0.35 or newer. Select the ACC and ECG streams; it saves two text files (`..._ACC.txt`, `..._ECG.txt`), so give both to `--strap`. The scripts use its phone time, so a wrong clock in the strap does not matter. Two reviews from November 2026 report missing data, so make a 2-minute test first. Direct link: https://play.google.com/store/apps/details?id=com.j_ware.polarsensorlogger |
+| Android | **Polar Recorder** (free, open source, Google Play `com.wboelens.polarrecorder`, or an APK from https://github.com/Boelensman1/PolarRecorder/releases) | Reconnects by itself and runs as a background service. Not tested with a real recording. Select ACC and ECG. It saves a folder with `ACC.jsonl` and `ECG.jsonl`; convert them first, see below. |
+
+On Android, switch off the battery optimization of the phone for the app, or the phone can stop it in the night. The app
+"Sensor Logger", without "Polar" in the name, is a different app.
+
+**Files from Polar Recorder**: each line is a JSON object with `phoneTimestamp` (Unix milliseconds) and a list `data` with
+`timeStamp` (nanoseconds) and `x`, `y`, `z` or `voltage`. This makes CSV files that `--strap` can read:
+
+```python
+import glob, json, sys                           # python convert.py RECORDING_FOLDER
+for kind, cols in (("ACC", ("x", "y", "z")), ("ECG", ("voltage",))):
+    lines = [json.loads(s) for f in glob.glob(f"{sys.argv[1]}/{kind}*.jsonl") for s in open(f, encoding="utf-8") if s.strip()]
+    if not lines:
+        continue
+    first = min(lines, key=lambda r: r["phoneTimestamp"])
+    shift = first["phoneTimestamp"] * 1_000_000 - first["data"][-1]["timeStamp"]     # use the clock of the phone
+    rows = sorted({(d["timeStamp"] + shift, *(d[c] for c in cols)) for r in lines for d in r["data"]})
+    with open(f"{sys.argv[1]}/{kind}.csv", "w") as f:
+        f.write("Timestamp," + ("X,Y,Z" if kind == "ACC" else "ECG") + "\n" + "\n".join(",".join(map(str, r)) for r in rows))
+```
+
+**Other apps** work if they export X, Y and Z acceleration with time stamps to CSV. A position or an ECG that is only shown
+on the screen is not enough. If the user has such a file with other column names, look at it and rename the columns.
 
 Expect up to 200 MB for a night on the iPhone. Apps change: before the user pays for one, tell them to check that it still exports
 the accelerometer to CSV.

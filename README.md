@@ -111,7 +111,16 @@ The Polar apps do not export the movement data. You need an app that writes the 
 | Phone | App |
 |---|---|
 | iPhone | **ECG EKG Viewer for Polar H10** by Hvin LLC (paid, [App Store](https://apps.apple.com/us/app/ecg-ekg-viewer-for-polar-h10/id1638800836)). Tested with whole nights. Export ECG and accelerometer together. |
-| Android | **Polar Sensor Logger** by Jukka Happonen (free, [Google Play](https://play.google.com/store/apps/details?id=com.j_ware.polarsensorlogger)). The file layout is supported, but it was tested only with artificial files. |
+| Android | **Polar Sensor Logger** by Jukka Happonen (free, [Google Play](https://play.google.com/store/apps/details?id=com.j_ware.polarsensorlogger)). The skill reads its files directly; this was tested only with artificial files. Two reviews from November 2026 report missing data, so test it first. |
+| Android | **Polar Recorder** (free, open source, [Google Play](https://play.google.com/store/apps/details?id=com.wboelens.polarrecorder) or as an APK from [GitHub](https://github.com/Boelensman1/PolarRecorder/releases)). It reconnects by itself. It saves JSON files, and Claude converts them first. Not tested with a real recording. |
+
+**If you cannot find the Android apps in the store search**, use the links above. "Sensor Logger", without "Polar" in the name, is
+a different app.
+
+**Other apps** work too, if they export the acceleration as **X, Y and Z values with time stamps** to CSV. An app that only
+shows a position or an ECG on the screen is not enough. Before you pay, ask the developer for a sample file.
+
+**Before the first night**, record for 2 minutes, export the file, and look if it contains data.
 
 First you make a 3-minute test: 30 seconds each on your back, left side, right side and stomach. After that, the skill
 knows your positions. Details: [devices.md](cpap-sleep-analysis/references/devices.md)
